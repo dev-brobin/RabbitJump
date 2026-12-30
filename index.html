@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>달토끼 점프</title>
+
+  <script>
+    // ★ 1교시 실습: 아래 7을 8로 바꾸고 저장해 보세요.
+    const goal = 8;       // 당근이 있는 칸
+    let position = 0;     // 토끼가 있는 칸
+
+    // 점프 버튼을 누를 때마다 실행되는 함수입니다.
+    function jump(steps) {
+      position = position + steps;
+
+      if (position === goal) {
+        draw("성공! 당근을 찾았어요.");
+      } else if (position > goal) {
+        draw("앗, 당근을 지나쳤어요!");
+      } else if (goal - position === 1) {
+    draw("남은 거리가 1칸이에요! 위기 상황!");
+      } else {
+        draw("당근까지 " + (goal - position) + "칸 남았어요.");
+      }
+    }
+
+    function restart() {
+      position = 0;
+      draw(goal + "번 칸에 정확히 착지하세요!");
+    }
+  </script>
+
+  <!-- 여기부터는 화면 꾸미기입니다. 첫 실습에서는 위의 코드만 읽어도 돼요. -->
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0;min-height:100svh;display:grid;place-items:center;padding:16px;background:#edeafa;color:#292240;font:16px Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+    main {width:min(740px,100%);min-width:0;background:#fffcf4;border:3px solid;border-radius:24px;box-shadow:0 7px #30294b;overflow:hidden}
+    header,footer,section {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 5%}
+    h1 {font-size:clamp(21px,5vw,30px);margin:0;letter-spacing:-1px}
+    header span {font:bold 12px monospace;letter-spacing:1px;background:#ffdd83;border:2px solid;padding:5px 10px;border-radius:16px}
+    #sky {position:relative;isolation:isolate;background:linear-gradient(#363079,#8159b2 45%,#f196a5 82%,#ffc586);border-block:3px solid;height:clamp(208px,43vw,310px)}
+    #land {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+    #track {position:absolute;bottom:12%;left:4%;right:4%;display:flex;gap:0.8%;align-items:end}
+    .tile {flex:1;text-align:center;min-width:0;font:bold clamp(12px,3vw,19px) monospace;color:white;background:#554483;border:2px solid #292240;border-radius:5px;box-shadow:0 4px #292240}
+    .tile::before {content:"";display:block;height:7px;background:#8aedd1;border-bottom:2px solid #292240}
+    .tile span {display:block;padding:5px 0}
+    .target {background:#ac431c}
+    .target::before {background:#ffcf62}
+    .here {background:#fff1c7;color:#292240}
+    .here::before {background:#fff}
+    #bunny,#carrot {position:absolute;bottom:100%;width:min(9%,56px);translate:-50% 0}
+    #bunny {transition:left .28s ease-in-out}
+    #carrot {width:min(7%,42px);margin-bottom:4px;animation:float 1.8s ease-in-out infinite}
+    @keyframes float {50% {transform:translateY(-7px)}}
+    section {flex-wrap:wrap;padding-bottom:0}
+    #message {font-size:clamp(16px,3.5vw,21px);letter-spacing:-.5px}
+    #counter {font-weight:bold;color:#625685}
+    button {cursor:pointer;font:inherit;font-weight:bold;border:2px solid;color:inherit;border-radius:12px;box-shadow:0 4px #292240;background:#9debd6;padding:15px 4px;flex:1.3}
+    button:nth-child(2) {background:#ffcf7d}
+    button:last-child {flex:1;background:#e2dbfa}
+    button:active:enabled {transform:translateY(4px);box-shadow:none}
+    button:disabled {opacity:.5;cursor:default}
+    footer {padding-bottom:28px}
+    @media(max-width:480px){body{padding:9px}footer{gap:7px}button{font-size:14px}section{gap:8px}#counter{font-size:14px}}
+    @media(prefers-reduced-motion:reduce){#bunny,#carrot{animation:none;transition:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>달토끼 점프</h1><span>STAGE 01</span></header>
+    <div id="sky" aria-hidden="true">
+      <svg id="land" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="stars" width="217" height="126" patternUnits="userSpaceOnUse">
+            <path fill="#fff4d5" d="M30 44h3v3h-3zM82 12h3v3h-3zM118 88h2v2h-2zM190 31h2v2h-2zM18 101h2v2h-2zM153 55h3v3h-3z"/>
+            <path fill="#ffdfac" d="M69 67h3v5h5v3h-5v5h-3v-5h-5v-3h5z"/>
+          </pattern>
+        </defs>
+        <rect width="720" height="180" fill="url(#stars)"/>
+        <circle cx="504" cy="74" r="54" fill="#ffebb5" opacity=".13"/>
+        <circle cx="504" cy="74" r="43" fill="#fff3c4"/>
+        <path fill="#ffdda0" d="M475 60h12v10h-12zM487 51h6v6h-6zM516 85h15v12h-15z"/>
+        <path fill="#f9b4ce" opacity=".7" d="M0 115h45v-12h25V90h43v11h18v14h49v7H0zM428 111h25v-9h31v-9h35v10h23v9h48v6H428zM640 67h28V55h39v9h13v9h-80z"/>
+        <path fill="#99629e" d="M0 197l117-57 97 55 89-48 90 50 138-65 104 62 85-65v171H0z"/>
+        <path fill="#58447e" d="M0 162l122 60 82-47 134 57 88-59 139 61 155-68v134H0z"/>
+        <path fill="#342956" d="M0 213l224 58 177-24 140 23 179-59v89H0z"/>
+      </svg>
+      <div id="track">
+        <svg id="carrot" viewBox="0 0 16 18" shape-rendering="crispEdges">
+          <path fill="#3af09e" stroke="#292240" d="M8 8V3h2V1h2v3h3v2h-3v2z"/>
+          <path fill="#ff8b36" stroke="#292240" d="M1 17v-5h2V8h2V6h4v2h2v2h2v2h-2v2H7v2H4v1z"/>
+          <path fill="#ffde81" d="M5 8h3v2H5zm-2 4h2v2H3z"/>
+        </svg>
+        <svg id="bunny" viewBox="0 0 20 24" shape-rendering="crispEdges">
+          <path fill="#fffdf3" stroke="#292240" stroke-linejoin="round" d="M4 23v-2H1v-4h3v-5h2V9H4V2h4v4h2v3h2V2h4v9h2v2h1v6h-3v2h1v2z"/>
+          <path fill="#ff9ba9" d="M5 3h2v5H5zm8 0h2v6h-2zM9 16h3v2H9z"/>
+          <path fill="#292240" d="M13 13h2v3h-2zm4 3h2v1h-2zm-7 5h1v2h-1z"/>
+          <path fill="#62dece" d="M5 18h4v2H5zm-2 2h3v1H3z"/>
+        </svg>
+      </div>
+    </div>
+    <section aria-live="polite">
+      <strong id="message"></strong>
+      <span id="counter"></span>
+    </section>
+    <footer>
+      <button onclick="jump(1)">1칸 점프</button>
+      <button onclick="jump(2)">2칸 점프</button>
+      <button onclick="jump(3)">3칸 점프</button>
+      <button onclick="restart()">다시 시작</button>
+    </footer>
+  </main>
+  <script>
+    // 화면 표시용 코드입니다. 목표를 지나친 경우를 위해 두 칸을 더 그려요.
+    const track = document.querySelector("#track");
+    const bunny = document.querySelector("#bunny");
+    const carrot = document.querySelector("#carrot");
+
+    for (let i = 0; i <= goal + 2; i++) {
+      const tile = document.createElement("div");
+      tile.className = i === goal ? "tile target" : "tile";
+      tile.innerHTML = "<span>" + i + "</span>";
+      track.append(tile);
+    }
+
+    const tiles = document.querySelectorAll(".tile");
+    function center(i) {
+      return (tiles[i].offsetLeft + tiles[i].offsetWidth / 2) + "px";
+    }
+
+    function place() {
+      carrot.style.left = center(goal);
+      bunny.style.left = center(position);
+    }
+
+    function draw(text) {
+      document.querySelector("#message").textContent = text;
+      document.querySelector("#counter").textContent = "현재 위치 " + position;
+      tiles.forEach((tile, i) => tile.classList.toggle("here", i === position));
+      carrot.style.visibility = position === goal ? "hidden" : "visible";
+      document.querySelectorAll("footer button:not(:last-child)").forEach(button => {
+        button.disabled = position >= goal;
+      });
+      place();
+      if (position > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        bunny.animate([{transform:"translateY(0)"}, {transform:"translateY(-46px)"}, {transform:"translateY(0)"}], 280);
+      }
+    }
+
+    window.addEventListener("resize", place);
+    restart();
+  </script>
+</body>
+</html>
